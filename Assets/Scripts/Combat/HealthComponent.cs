@@ -7,6 +7,7 @@ namespace GTAIndonesia.Combat
         [SerializeField] private float maxHealth = 100f;
         [SerializeField] private float health = 100f;
         public float Health => health;
+        public float MaxHealth => maxHealth;
         public bool IsDead => health <= 0f;
 
         public void ApplyDamage(float damage)
@@ -17,5 +18,6 @@ namespace GTAIndonesia.Combat
         }
 
         public void Heal(float amount) { if (amount > 0f) health = Mathf.Min(maxHealth, health + amount); }
+        public void SetHealth(float value) { health = Mathf.Clamp(value, 0f, maxHealth); }
     }
 }

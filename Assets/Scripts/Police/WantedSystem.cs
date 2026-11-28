@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace GTAIndonesia.Police
 {
-    /// <summary>Wanted level manager: crime raises heat, police detection starts pursuit, arrest triggers respawn.</summary>
     public sealed class WantedSystem : MonoBehaviour
     {
         public static WantedSystem Instance { get; private set; }
@@ -12,6 +11,7 @@ namespace GTAIndonesia.Police
         [SerializeField] private float heatDecayPerSecond = 0.1f;
         [SerializeField] private float heat;
         public int WantedLevel => wantedLevel;
+        public float Heat => heat;
         public event Action<int> WantedLevelChanged;
         private float lastCrimeTime;
 
@@ -37,10 +37,13 @@ namespace GTAIndonesia.Police
             SetLevel(Mathf.Clamp(Mathf.CeilToInt(heat / 100f), 1, 5));
         }
 
-        public void ClearWanted()
+        public void ClearWanted() { heat = 0f; SetLevel(0); }
+
+        public void RestoreState(int level, float restoredHeat)
         {
-            heat = 0f;
-            SetLevel(0);
+            heat = Mathf.Clamp(restoredHeat, 0f, 500f);
+            lastCrimeTime = Time.time;
+            SetLevel(Mathf.Clamp(level, 0, 5));
         }
 
         private void SetLevel(int value)

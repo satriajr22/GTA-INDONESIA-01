@@ -25,7 +25,14 @@ namespace GTAIndonesia.Economy
         public void AddMoney(int amount)
         {
             if (amount <= 0) return;
-            money += amount; Persist();
+            money = (int)Mathf.Min(int.MaxValue, (long)money + amount);
+            Persist();
+        }
+
+        public void SetMoney(int amount)
+        {
+            money = Mathf.Max(0, amount);
+            Persist();
         }
 
         private void Persist() { PlayerPrefs.SetInt("GTAIndonesia.Money", money); }

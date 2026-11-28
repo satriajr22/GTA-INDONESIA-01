@@ -1,9 +1,9 @@
-using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GTAIndonesia.Missions
 {
-    [Serializable]
+    [System.Serializable]
     public sealed class MissionDefinition
     {
         public string id;
@@ -23,11 +23,14 @@ namespace GTAIndonesia.Missions
         [SerializeField] private bool autoAdvance = true;
         private bool completed;
         private bool awaitingNext;
+        private readonly HashSet<string> completedIds = new HashSet<string>();
 
-        public event Action<MissionDefinition> MissionStarted;
-        public event Action<MissionDefinition> MissionCompleted;
+        public event System.Action<MissionDefinition> MissionStarted;
+        public event System.Action<MissionDefinition> MissionCompleted;
         public MissionDefinition ActiveMission => missions != null && activeIndex >= 0 && activeIndex < missions.Length ? missions[activeIndex] : null;
+        public int ActiveIndex => activeIndex;
         public bool IsCompleted => completed;
+        public int MissionCount => missions != null ? missions.Length : 0;
 
         private void Start()
         {
@@ -37,8 +40,7 @@ namespace GTAIndonesia.Missions
                     new MissionDefinition { id = "jakarta_intro", title = "Kenali Kota", description = "Pergi ke checkpoint yang ditandai.", reward = 250, objectivePosition = new Vector3(12f, 0f, 18f) },
                     new MissionDefinition { id = "district_walk", title = "Jelajahi Distrik", description = "Kunjungi area berikutnya.", reward = 400, objectivePosition = new Vector3(-20f, 0f, 40f) }
                 };
-            if (activeIndex < 0) StartMission(0);
-            else UpdateMarker();
+            if (activeIndex < 0) StartMission(0); else UpdateMarker();
         }
 
         private void Update()
@@ -62,14 +64,14 @@ namespace GTAIndonesia.Missions
         {
             if (missions == null || index < 0 || index >= missions.Length) return;
             activeIndex = index; completed = false; awaitingNext = false;
-            UpdateMarker();
-            MissionStarted?.Invoke(missions[index]);
+            UpdateMarker(); MissionStarted?.Invoke(missions[index]);
         }
 
         public void CompleteMission()
         {
             if (completed || ActiveMission == null) return;
             completed = true;
+            if (!string.IsNullOrEmpty(ActiveMission.id)) completedIds.Add(ActiveMission.id);
             if (ActiveMission.reward > 0) Economy.EconomySystem.Instance?.AddMoney(ActiveMission.reward);
             MissionCompleted?.Invoke(ActiveMission);
             SaveSystem.SaveGameManager.SaveNow();
@@ -84,9 +86,26 @@ namespace GTAIndonesia.Missions
             UpdateMarker();
         }
 
+        public string[] GetCompletedMissionIds()
+        {
+            var result = new string[completedIds.Count]; completedIds.CopyTo(result); return result;
+        }
+
+        public void RestoreProgress(int index, bool isCompleted, string[] ids)
+        {
+            completedIds.Clear();
+            if (ids != null) foreach (string id in ids) if (!string.IsNullOrEmpty(id)) completedIds.Add(id);
+            if (missions == null || missions.Length == 0) { activeIndex = -1; completed = false; return; }
+            activeIndex = Mathf.Clamp(index, 0, missions.Length - 1);
+            completed = isCompleted;
+            awaitingNext = false;
+            UpdateMarker();
+        }
+
         private void UpdateMarker()
         {
-            if (checkpointMarker == null || ActiveMission == null) return;
+            if (checkpointMarker == null) return;
+            if (ActiveMission == null) { checkpointMarker.gameObject.SetActive(false); return; }
             checkpointMarker.position = ActiveMission.objectivePosition;
             checkpointMarker.gameObject.SetActive(true);
         }
