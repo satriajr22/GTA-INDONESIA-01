@@ -13,6 +13,7 @@ namespace GTAIndonesia
         private float pitch = 14f;
 
         public void SetTarget(Transform value) { target = value; yaw = value.eulerAngles.y; }
+        public void SetSensitivity(float value) { sensitivity = Mathf.Clamp(value, 0.03f, 0.5f); }
 
         private void LateUpdate()
         {
