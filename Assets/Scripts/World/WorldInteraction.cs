@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace GTAIndonesia.World
 {
-    /// <summary>Finds nearby service points and offers keyboard/gamepad-friendly interaction.</summary>
+    /// <summary>Finds nearby service points and offers keyboard and touch interaction.</summary>
     [DisallowMultipleComponent]
     public sealed class WorldInteraction : MonoBehaviour
     {
@@ -21,7 +21,11 @@ namespace GTAIndonesia.World
                 nextScan = Time.time + Mathf.Max(0.05f, scanInterval);
                 FindNearestService();
             }
-            if (nearby != null && Input.GetKeyDown(interactKey))
+
+            bool interact = Input.GetKeyDown(interactKey);
+            if (GTAIndonesia.MobileControls.Instance != null)
+                interact |= GTAIndonesia.MobileControls.Instance.ConsumeInteract();
+            if (nearby != null && interact)
             {
                 bool success = nearby.Interact(gameObject);
                 status = success ? nearby.DisplayName + ": berhasil" : nearby.DisplayName + ": gagal (cek jarak, uang, atau kendaraan)";
@@ -46,8 +50,9 @@ namespace GTAIndonesia.World
             if (nearby != null)
             {
                 GUI.color = Color.white;
+                string inputHint = Application.isMobilePlatform ? "[INTERACT]" : "[F]";
                 GUI.Box(new Rect(Screen.width * 0.5f - 150f, Screen.height - 105f, 300f, 36f),
-                    nearby.DisplayName + " — " + nearby.Prompt + " [F]");
+                    nearby.DisplayName + " — " + nearby.Prompt + " " + inputHint);
             }
             if (!string.IsNullOrEmpty(status) && Time.time < statusUntil)
                 GUI.Box(new Rect(Screen.width * 0.5f - 180f, Screen.height - 150f, 360f, 36f), status);

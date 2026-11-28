@@ -15,8 +15,8 @@ namespace GTAIndonesia
 
         private int moveFinger = -1, lookFinger = -1;
         private Vector2 moveOrigin, moveCurrent;
-        private bool jumpPressed, enterExitPressed;
-        private Rect jumpRect, sprintRect, throttleRect, brakeRect, handBrakeRect, enterExitRect;
+        private bool jumpPressed, enterExitPressed, interactPressed;
+        private Rect jumpRect, sprintRect, throttleRect, brakeRect, handBrakeRect, enterExitRect, interactRect;
         private const float StickRadius = 68f;
 
         private void Awake() { Instance = this; }
@@ -27,6 +27,7 @@ namespace GTAIndonesia
             CameraDelta = Vector2.zero;
             jumpPressed = false;
             enterExitPressed = false;
+            interactPressed = false;
             SprintHeld = false;
             Throttle = 0f; Brake = 0f; HandBrake = false;
             if (!Application.isMobilePlatform && !Application.isEditor) return;
@@ -38,6 +39,7 @@ namespace GTAIndonesia
             brakeRect = new Rect(w - 245f, h - 205f, 95f, 78f);
             handBrakeRect = new Rect(w - 245f, h - 116f, 115f, 66f);
             enterExitRect = new Rect(w - 365f, h - 116f, 110f, 66f);
+            interactRect = new Rect(w - 365f, h - 205f, 110f, 78f);
 
             if (!Application.isMobilePlatform)
             {
@@ -45,6 +47,7 @@ namespace GTAIndonesia
                 SprintHeld = Input.GetKey(KeyCode.LeftShift);
                 jumpPressed = Input.GetKeyDown(KeyCode.Space);
                 enterExitPressed = Input.GetKeyDown(KeyCode.E);
+                interactPressed = Input.GetKeyDown(KeyCode.F);
                 Throttle = Mathf.Clamp01(Input.GetAxisRaw("Vertical"));
                 Brake = Mathf.Clamp01(-Input.GetAxisRaw("Vertical"));
                 HandBrake = Input.GetKey(KeyCode.Space);
@@ -62,10 +65,12 @@ namespace GTAIndonesia
                     if (p.x < w * 0.48f && p.y < h * 0.68f && moveFinger < 0)
                     { moveFinger = t.fingerId; moveOrigin = p; moveCurrent = p; }
                     else if (p.x >= w * 0.48f && !jumpRect.Contains(guiP) && !sprintRect.Contains(guiP) &&
-                        !throttleRect.Contains(guiP) && !brakeRect.Contains(guiP) && !handBrakeRect.Contains(guiP) && !enterExitRect.Contains(guiP) && lookFinger < 0)
+                        !throttleRect.Contains(guiP) && !brakeRect.Contains(guiP) && !handBrakeRect.Contains(guiP) &&
+                        !enterExitRect.Contains(guiP) && !interactRect.Contains(guiP) && lookFinger < 0)
                         lookFinger = t.fingerId;
                     if (enterExitRect.Contains(guiP)) enterExitPressed = true;
                     if (jumpRect.Contains(guiP)) jumpPressed = true;
+                    if (interactRect.Contains(guiP)) interactPressed = true;
                 }
                 if (t.fingerId == moveFinger)
                 {
@@ -100,6 +105,12 @@ namespace GTAIndonesia
             enterExitPressed = false; return true;
         }
 
+        public bool ConsumeInteract()
+        {
+            if (!interactPressed) return false;
+            interactPressed = false; return true;
+        }
+
         private void OnGUI()
         {
             if (!Application.isMobilePlatform) return;
@@ -112,6 +123,7 @@ namespace GTAIndonesia
             GUI.Box(jumpRect, "JUMP"); GUI.Box(sprintRect, "SPRINT");
             GUI.Box(throttleRect, "GAS"); GUI.Box(brakeRect, "BRAKE");
             GUI.Box(handBrakeRect, "HANDBRAKE"); GUI.Box(enterExitRect, "ENTER / EXIT");
+            GUI.Box(interactRect, "INTERACT");
             GUI.color = Color.white;
         }
     }
