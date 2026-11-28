@@ -20,7 +20,6 @@ namespace GTAIndonesia.UI
         private Transform player;
         private Combat.HealthComponent health;
         private Missions.MissionSystem missions;
-        private Transform[] poi;
         private readonly System.Collections.Generic.List<Transform> radarTargets = new System.Collections.Generic.List<Transform>();
         private float nextRefresh;
         private GUIStyle labelStyle, headingStyle;
@@ -42,7 +41,7 @@ namespace GTAIndonesia.UI
             radarTargets.Clear();
             var traffic = FindObjectsOfType<Traffic.TrafficRouteAgent>();
             foreach (var item in traffic) if (item != null) radarTargets.Add(item.transform);
-            var police = FindObjectsOfType<Police.PolicePursuitAgent>();
+            var police = FindObjectsOfType<NPC.PolicePatrolAgent>();
             foreach (var item in police) if (item != null) radarTargets.Add(item.transform);
             var services = FindObjectsOfType<World.WorldServicePoint>();
             foreach (var item in services) if (item != null) radarTargets.Add(item.transform);
@@ -145,7 +144,7 @@ namespace GTAIndonesia.UI
                     float scale = size * 0.76f / (2f * radarRange);
                     float px = cx + local.x * scale;
                     float py = cy - local.y * scale;
-                    bool isPolice = target.GetComponent<Police.PolicePursuitAgent>() != null;
+                    bool isPolice = target.GetComponent<NPC.PolicePatrolAgent>() != null;
                     bool isService = target.GetComponent<World.WorldServicePoint>() != null;
                     GUI.color = isPolice ? Color.red : isService ? Color.cyan : Color.yellow;
                     GUI.Box(new Rect(px - 3f, py - 3f, 6f, 6f), GUIContent.none);
